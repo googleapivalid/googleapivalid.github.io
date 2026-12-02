@@ -1,0 +1,13 @@
+{
+  "name": "market-watch",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A股与港股盯盘、分时对照及涨跌幅差提醒",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test core.test.mjs",
+    "check": "node --check app.js && node --check core.js && node --check market-data.js && node --check server.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
