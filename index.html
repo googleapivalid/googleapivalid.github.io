@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101211">
+  <meta name="market-api" content="">
+  <meta name="description" content="A股与港股盯盘、分时图、涨跌幅差对照和阈值提醒。">
+  <title>Market Watch · 盯盘工作台</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <svg class="svg-defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M6 15l5-5 4 3 6-8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 17L19 3M5 3h14v14"/></symbol>
+    <symbol id="i-pair" viewBox="0 0 24 24"><path d="M3 7h17l-4-4M21 17H4l4 4M20 7l-4 4M4 17l4-4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M5 7a8 8 0 0 1 13-3l2 3M4 17l2 3a8 8 0 0 0 13-3"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4l14 8-14 8z"/></symbol>
+  </svg>
+  <aside class="rail" aria-label="工作台导航">
+    <a class="brand-mark" href="#" aria-label="Market Watch 首页">m<span>↗</span></a>
+    <a class="rail-link active" href="#workspace" title="行情工作台"><svg><use href="#i-chart"/></svg></a>
+    <a class="rail-link" href="#pair-section" title="对照监听"><svg><use href="#i-pair"/></svg></a>
+    <a class="rail-link" href="#alert-section" title="提醒记录"><svg><use href="#i-bell"/></svg></a>
+    <span class="rail-bottom">MW<span class="connection-dot"></span></span>
+  </aside>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="wordmark">MARKET<span>WATCH</span><span class="edition">个人盯盘工作台</span></div>
+      <div class="top-actions">
+        <span class="clock" id="clock"></span>
+        <button class="icon-button" id="notifications" title="开启桌面通知" aria-label="开启桌面通知"><svg><use href="#i-bell"/></svg></button>
+        <button class="button primary compact" id="add-stock"><svg><use href="#i-plus"/></svg> 添加股票</button>
+      </div>
+    </header>
+    <main id="workspace">
+      <section class="page-heading">
+        <div><div class="eyebrow">YOUR MARKET, IN FOCUS</div><h1>看见行情<span>，</span>捕捉差异<span>。</span></h1><p>一个工作台，连接 A 股与港股。</p></div>
+        <div class="refresh-controls"><span id="connection-status" class="status-pill"><span class="connection-dot"></span>正在连接行情</span><button class="icon-button" id="refresh" title="立即刷新" aria-label="立即刷新"><svg><use href="#i-refresh"/></svg></button><button class="icon-button" id="pause" title="暂停自动刷新" aria-label="暂停自动刷新"><svg><use href="#i-pause"/></svg></button><span id="countdown" class="countdown">5s</span></div>
+      </section>
+      <div class="workspace-grid">
+        <section class="watch-panel panel" aria-label="自选股票">
+          <div class="panel-heading"><h2>我的自选 <span class="count" id="stock-count">8</span></h2><button class="icon-button small" id="add-stock-side" title="添加股票" aria-label="添加股票"><svg><use href="#i-plus"/></svg></button></div>
+          <label class="filter-input"><svg><use href="#i-search"/></svg><input id="filter" type="search" placeholder="筛选名称或代码" aria-label="筛选自选股票"></label>
+          <div class="segmented market-filter" aria-label="筛选市场"><button class="active" data-market="all">全部</button><button data-market="a">A 股</button><button data-market="hk">港股</button><button data-market="index">指数</button></div>
+          <div class="list-labels"><span>证券 / 分时</span><span>现价 / 涨跌幅</span></div>
+          <div id="watchlist" class="watchlist"></div>
+          <div class="watch-foot"><span>红涨绿跌 · 原币报价</span><span id="watch-update">等待更新</span></div>
+          <div class="source-note"><span class="connection-dot"></span><div>腾讯财经公开行情<small>按行情时间判断延迟；不补造数据</small></div></div>
+        </section>
+        <div class="desk">
+          <section class="overview-grid" aria-label="行情概览">
+            <article class="overview-card" id="index-sh"></article>
+            <article class="overview-card" id="index-sz"></article>
+            <article class="overview-card breadth-card"><div class="metric-label">自选市场温度 <span>WATCHLIST</span></div><div class="breadth-value"><span id="up-count" class="up">—</span><small>涨</small><span id="down-count" class="down">—</span><small>跌</small><span id="flat-count">—</span><small>平</small></div><div class="breadth-track" id="breadth-track"></div><div class="metric-foot">仅统计已获取行情的自选个股</div></article>
+          </section>
+          <section class="detail-panel panel" aria-label="个股分时图">
+            <div class="detail-top"><div><div class="eyebrow" id="detail-symbol">SH · 600900</div><h2 id="detail-name">长江电力</h2></div><div class="detail-actions"><span id="detail-session" class="muted-badge">等待行情</span><button class="text-button" id="choose-pair"><svg><use href="#i-pair"/></svg> 加入对照</button></div></div>
+            <div class="detail-price-row"><div><span class="detail-price" id="detail-price">—</span><span class="currency" id="detail-currency">CNY</span><span class="detail-change" id="detail-change">等待行情</span></div><div class="segmented"><button class="active" data-chart="price">价格</button><button data-chart="pct">涨跌幅</button></div></div>
+            <div class="chart-caption"><span><i class="legend-dot lime"></i>今日分时 <span id="chart-date"></span></span><span id="chart-caption">正在获取分钟数据…</span></div>
+            <div class="chart-wrap"><canvas id="detail-chart" aria-label="所选证券的今日分时价格与成交量"></canvas><div id="chart-tooltip" class="chart-tooltip" hidden></div><div id="chart-empty" class="chart-empty">正在加载真实行情…</div></div>
+            <div class="quote-metrics" id="quote-metrics"></div>
+            <div class="chart-foot"><span id="detail-time">行情时间 —</span><span>北京时间 · 成交量为分钟增量</span></div>
+          </section>
+          <div class="lower-grid">
+            <section id="pair-section" class="pair-section panel">
+              <div class="panel-heading"><div><h2>涨跌幅差对照</h2><p>A 涨跌幅 − B 涨跌幅 · 单位：百分点</p></div><button class="button secondary compact" id="add-pair"><svg><use href="#i-plus"/></svg> 新增对照</button></div>
+              <div id="pairs"></div>
+            </section>
+            <section id="alert-section" class="alert-section panel">
+              <div class="panel-heading"><h2>提醒动态 <span class="count" id="alert-count">0</span></h2><button class="text-button" id="clear-alerts">清空</button></div>
+              <label class="sound-option"><input id="sound" type="checkbox"> 提醒声音</label>
+              <div id="alerts" class="alert-list"></div>
+              <div class="alert-note">开启监听后，首次满足或再次跨越阈值时提醒；冷却期间去重。页面须保持打开，设备休眠时无法监听。</div>
+            </section>
+          </div>
+          <footer class="page-footer"><span>MARKET WATCH <i> / </i> Stay observant.</span><span>5 秒刷新 · 行情延迟可见 · 设置保存在本机</span></footer>
+        </div>
+      </div>
+    </main>
+  </div>
+  <dialog id="stock-dialog">
+    <form id="stock-form"><div class="dialog-heading"><span class="eyebrow">EXPAND YOUR WATCHLIST</span><button type="button" class="icon-button" data-close="stock-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><h2>添加盯盘股票</h2><p>A 股、港股和指数，自动识别证券市场。</p><label class="field-label" for="stock-input">证券代码</label><input class="form-input" id="stock-input" required placeholder="600900, 01164HK" autocomplete="off"><p class="input-help">支持批量输入，用逗号或空格分隔。港股补齐为 5 位；000001 默认是平安银行，上证指数请用 sh000001。</p><div class="form-error" id="stock-error" role="alert"></div><button class="button primary full" type="submit">校验并添加 <svg><use href="#i-arrow"/></svg></button></form>
+  </dialog>
+  <dialog id="pair-dialog">
+    <form id="pair-form"><div class="dialog-heading"><span class="eyebrow">COMPARE TWO PERSPECTIVES</span><button type="button" class="icon-button" data-close="pair-dialog" aria-label="关闭"><svg><use href="#i-close"/></svg></button></div><h2 id="pair-dialog-title">创建涨跌幅对照</h2><p>输入两只证券代码。未在自选中的股票会自动加入。</p><div class="pair-inputs"><label><span class="field-label">股票 A</span><input class="form-input" id="pair-a" list="stock-options" required placeholder="600900" autocomplete="off"></label><span class="pair-input-separator">−</span><label><span class="field-label">股票 B</span><input class="form-input" id="pair-b" list="stock-options" required placeholder="002039" autocomplete="off"></label></div><datalist id="stock-options"></datalist><label class="field-label" for="pair-mode">提醒条件</label><select class="form-input" id="pair-mode"><option value="absolute">|A − B| ≥ 阈值</option><option value="above">A 领先 B ≥ 阈值</option><option value="below">B 领先 A ≥ 阈值</option></select><div class="pair-inputs"><label><span class="field-label">阈值（百分点）</span><input class="form-input" id="pair-threshold" type="number" min="0.01" max="1000" step="0.01" value="1" required></label><label><span class="field-label">冷却时间（秒）</span><input class="form-input" id="pair-cooldown" type="number" min="0" max="86400" step="1" value="300" required></label></div><label class="enable-option"><input type="checkbox" id="pair-enabled"> 保存后开启监听</label><div class="form-error" id="pair-error" role="alert"></div><button class="button primary full" type="submit">保存对照 <svg><use href="#i-arrow"/></svg></button></form>
+  </dialog>
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+  <noscript>请启用 JavaScript 以获取行情和使用监听功能。</noscript>
+</body>
+</html>
