@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.DS_Store
+preview*.png
+preview*.jpg
+market-watch-upload.zip
+.env
+.env.*
